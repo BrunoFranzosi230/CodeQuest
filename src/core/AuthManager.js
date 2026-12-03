@@ -19,6 +19,13 @@
 const CHAVE_SESSAO = 'codequest_sessao';
 const URL_GIS = 'https://accounts.google.com/gsi/client';
 
+/** Botão oficial do Google. Fica invisível por cima do botão do jogo, então a
+ *  aparência não aparece; o tamanho grande é para ele cobrir o nosso inteiro. */
+const BOTAO_OFICIAL = {
+  type: 'standard', theme: 'filled_blue', size: 'large',
+  shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale: 'pt-BR'
+};
+
 export class AuthManager {
   /**
    * @param {object}   [opcoes]
@@ -61,33 +68,94 @@ export class AuthManager {
   }
 
   // ── Google ───────────────────────────────────────────────────────────────
+  //
+  // O login é feito pelo botão oficial do Google (`renderButton`), que abre a
+  // janela de login normal. Ele fica invisível por cima do nosso botão
+  // estilizado (ver `prepararBotaoGoogle`): a criança vê o botão do jogo, mas o
+  // clique cai no do Google.
+  //
+  // O One Tap (`prompt`) não serve para isso: depois que o jogador fecha a
+  // janelinha uma vez, o Google o bloqueia por horas ou dias, e cookies de
+  // terceiros bloqueados ou aba anônima também o impedem. Ele fica só como
+  // reserva em `entrarComGoogle` (por exemplo, quando o botão é ativado pelo
+  // teclado).
 
   /**
-   * Dispara o login do Google a partir de um clique num botão nosso (com a
-   * identidade visual do jogo, não o widget do Google). Resolve com o
-   * usuário; rejeita se o jogador cancelar ou o navegador não conseguir
-   * exibir o prompt (bloqueador de terceiros, cooldown do One Tap etc.).
+   * Configura o Google uma vez por chamada, com um callback que repassa a
+   * resposta para quem estiver esperando agora (`_aoResposta`). Assim o botão
+   * invisível e o `entrarComGoogle` dividem a mesma configuração sem um
+   * desfazer o outro.
+   */
+  _configurarGoogle(google) {
+    google.accounts.id.initialize({
+      client_id: this.clientId,
+      callback: resp => this._aoResposta?.(resp)
+    });
+  }
+
+  /**
+   * Desenha o botão oficial do Google em `elemento`, que a tela de login põe
+   * invisível por cima do botão estilizado.
+   *
+   * @param {HTMLElement} elemento contêiner do botão oficial
+   * @param {object} opcoes
+   * @param {(usuario: object) => void} opcoes.aoEntrar  chamado ao concluir o login
+   * @param {(erro: Error) => void} [opcoes.aoErro]
+   * @param {number} [opcoes.largura] largura do botão em px (o Google aceita 200–400)
+   * @returns {Promise<boolean>} false se o Google não pôde ser carregado
+   */
+  async prepararBotaoGoogle(elemento, { aoEntrar, aoErro, largura = 300 } = {}) {
+    if (!this.googleDisponivel || !elemento) return false;
+    let google;
+    try {
+      google = await this._pronto();
+    } catch {
+      return false;   // sem o Google, o botão estilizado cai no entrarComGoogle
+    }
+    if (!google.accounts.id.renderButton) return false;
+
+    this._aoBotao = resp => {
+      if (!resp?.credential) return;   // janela fechada: o botão continua lá
+      try { aoEntrar(this._aplicarCredencial(resp.credential)); }
+      catch (e) { aoErro?.(e); }
+    };
+    this._aoResposta = this._aoBotao;
+    this._configurarGoogle(google);
+    google.accounts.id.renderButton(elemento, {
+      ...BOTAO_OFICIAL,
+      width: Math.round(Math.min(400, Math.max(200, largura)))
+    });
+    return true;
+  }
+
+  /**
+   * Login pelo One Tap, disparado pelo nosso botão quando o clique não passou
+   * pelo botão oficial (teclado, ou o Google não carregou a tempo). Resolve com
+   * o usuário; rejeita se o jogador cancelar ou o Google não exibir o prompt.
    */
   async entrarComGoogle() {
     if (!this.googleDisponivel) throw new Error('Login com Google não configurado.');
     const google = await this._pronto();
 
     return new Promise((resolve, reject) => {
+      const anterior = this._aoBotao;
       let decidido = false;
-      const resolver = valor => { if (!decidido) { decidido = true; resolve(valor); } };
-      const rejeitar = erro => { if (!decidido) { decidido = true; reject(erro); } };
+      const decidir = (fn, valor) => {
+        if (decidido) return;
+        decidido = true;
+        this._aoResposta = anterior;   // devolve o botão oficial ao seu dono
+        fn(valor);
+      };
 
-      google.accounts.id.initialize({
-        client_id: this.clientId,
-        callback: resp => {
-          if (!resp?.credential) { rejeitar(new Error('Login cancelado.')); return; }
-          try { resolver(this._aplicarCredencial(resp.credential)); }
-          catch (e) { rejeitar(e); }
-        }
-      });
+      this._aoResposta = resp => {
+        if (!resp?.credential) { decidir(reject, new Error('Login cancelado.')); return; }
+        try { decidir(resolve, this._aplicarCredencial(resp.credential)); }
+        catch (e) { decidir(reject, e); }
+      };
+      this._configurarGoogle(google);
       google.accounts.id.prompt(notif => {
         if (notif?.isNotDisplayed?.() || notif?.isSkippedMoment?.()) {
-          rejeitar(new Error('Não foi possível abrir o login do Google. Tente de novo.'));
+          decidir(reject, new Error('Não foi possível abrir o login do Google. Tente de novo.'));
         }
       });
     });

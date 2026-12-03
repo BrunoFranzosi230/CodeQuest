@@ -119,6 +119,136 @@ describe('AuthManager', () => {
       await expect(auth.entrarComGoogle()).rejects.toThrow();
     });
 
+    describe('botão oficial invisível por cima do nosso', () => {
+      /** Google falso que guarda a configuração e o botão desenhado. */
+      function googleFalso({ notificacao } = {}) {
+        const id = {
+          initialize: vi.fn(cfg => { id.callback = cfg.callback; }),
+          prompt: vi.fn(cb => cb?.(notificacao)),
+          renderButton: vi.fn()
+        };
+        globalThis.google = { accounts: { id } };
+        return id;
+      }
+      const novoAuth = (extra = {}) => new AuthManager({
+        clientId: 'abc', storage: localStorage, carregarScript: () => Promise.resolve(), ...extra
+      });
+      const naoExibido = { isNotDisplayed: () => true, isSkippedMoment: () => false };
+
+      it('desenha o botão oficial no conteiner e entra quando o jogador clica nele', async () => {
+        const id = googleFalso();
+        const conteiner = document.createElement('div');
+        const aoEntrar = vi.fn();
+
+        const pronto = await novoAuth().prepararBotaoGoogle(conteiner, { aoEntrar, largura: 250 });
+
+        expect(pronto).toBe(true);
+        expect(id.renderButton).toHaveBeenCalledWith(conteiner,
+          expect.objectContaining({ size: 'large', width: 250, locale: 'pt-BR' }));
+        expect(id.prompt).not.toHaveBeenCalled();          // não depende do One Tap
+
+        id.callback({ credential: jwtFalso({ sub: '42', name: 'Ana' }) });
+        expect(aoEntrar).toHaveBeenCalledWith(expect.objectContaining({ id: '42', provedor: 'google' }));
+      });
+
+      it.each([[120, 200], [1000, 400], [undefined, 300]])(
+        'ajusta a largura %p para %p (limites do Google)', async (largura, esperado) => {
+          const id = googleFalso();
+          await novoAuth().prepararBotaoGoogle(document.createElement('div'), { aoEntrar: vi.fn(), largura });
+          expect(id.renderButton.mock.calls[0][1].width).toBe(esperado);
+        });
+
+      it('janela fechada sem login: não entra e o botão continua valendo', async () => {
+        const id = googleFalso();
+        const aoEntrar = vi.fn();
+        await novoAuth().prepararBotaoGoogle(document.createElement('div'), { aoEntrar });
+        id.callback({ credential: null });
+        expect(aoEntrar).not.toHaveBeenCalled();
+        id.callback({ credential: jwtFalso({ sub: '1' }) });
+        expect(aoEntrar).toHaveBeenCalledTimes(1);
+      });
+
+      it('credencial estragada vai para aoErro', async () => {
+        const id = googleFalso();
+        const aoErro = vi.fn();
+        await novoAuth().prepararBotaoGoogle(document.createElement('div'), { aoEntrar: vi.fn(), aoErro });
+        id.callback({ credential: 'nao-e-um-jwt' });
+        expect(aoErro).toHaveBeenCalledWith(expect.any(Error));
+      });
+
+      it('credencial estragada sem aoErro não derruba nada', async () => {
+        const id = googleFalso();
+        await novoAuth().prepararBotaoGoogle(document.createElement('div'), { aoEntrar: vi.fn() });
+        expect(() => id.callback({ credential: 'nao-e-um-jwt' })).not.toThrow();
+      });
+
+      it('devolve false sem client id, sem conteiner ou se o Google não carregar', async () => {
+        googleFalso();
+        const div = document.createElement('div');
+        expect(await new AuthManager({ storage: localStorage }).prepararBotaoGoogle(div)).toBe(false);
+        expect(await novoAuth().prepararBotaoGoogle(null)).toBe(false);
+        expect(await novoAuth({ carregarScript: () => Promise.reject(new Error('offline')) })
+          .prepararBotaoGoogle(div)).toBe(false);
+      });
+
+      it('devolve false se a biblioteca do Google não souber desenhar o botão', async () => {
+        const id = googleFalso();
+        delete id.renderButton;
+        expect(await novoAuth().prepararBotaoGoogle(document.createElement('div'), { aoEntrar: vi.fn() }))
+          .toBe(false);
+      });
+
+      it('o One Tap pelo teclado não estraga o botão oficial, mesmo quando falha', async () => {
+        const id = googleFalso({ notificacao: naoExibido });
+        const aoEntrar = vi.fn();
+        const auth = novoAuth();
+        await auth.prepararBotaoGoogle(document.createElement('div'), { aoEntrar });
+
+        await expect(auth.entrarComGoogle()).rejects.toThrow(/Não foi possível abrir/);
+
+        // depois da falha, o clique no botão oficial volta a funcionar
+        id.callback({ credential: jwtFalso({ sub: '9' }) });
+        expect(aoEntrar).toHaveBeenCalledWith(expect.objectContaining({ id: '9' }));
+      });
+
+      it('One Tap aberto normalmente não é tratado como falha', async () => {
+        const id = googleFalso({ notificacao: { isNotDisplayed: () => false, isSkippedMoment: () => false } });
+        const login = novoAuth().entrarComGoogle();
+        await vi.waitFor(() => expect(id.callback).toBeTypeOf('function'));
+        id.callback({ credential: jwtFalso({ sub: '5' }) });
+        await expect(login).resolves.toMatchObject({ id: '5' });
+      });
+
+      it('ignora notificação vazia e respostas depois da decisão', async () => {
+        const id = googleFalso({ notificacao: undefined });
+        const login = novoAuth().entrarComGoogle();
+        await vi.waitFor(() => expect(id.callback).toBeTypeOf('function'));
+        const resposta = id.callback;
+        resposta({ credential: jwtFalso({ sub: '6' }) });
+        resposta({ credential: null });                     // já decidido: ignorado
+        await expect(login).resolves.toMatchObject({ id: '6' });
+      });
+
+      it('aviso de "não exibido" que chega depois do login é ignorado', async () => {
+        const id = googleFalso();
+        let avisar;
+        id.prompt = vi.fn(cb => { avisar = cb; });
+        const login = novoAuth().entrarComGoogle();
+        await vi.waitFor(() => expect(avisar).toBeTypeOf('function'));
+        id.callback({ credential: jwtFalso({ sub: '8' }) });
+        avisar(naoExibido);
+        await expect(login).resolves.toMatchObject({ id: '8' });
+      });
+
+      it('credencial estragada no One Tap rejeita', async () => {
+        const id = googleFalso({ notificacao: undefined });
+        const login = novoAuth().entrarComGoogle();
+        await vi.waitFor(() => expect(id.callback).toBeTypeOf('function'));
+        id.callback({ credential: 'nao-e-um-jwt' });
+        await expect(login).rejects.toThrow();
+      });
+    });
+
     it('entrarComGoogle rejeita se o jogador cancelar (sem credencial)', async () => {
       let callbackGoogle;
       globalThis.google = {

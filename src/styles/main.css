@@ -124,6 +124,22 @@ body {
 }
 .ico-google svg { width: 100%; height: 100%; display: block; }
 
+/* O botão oficial do Google fica invisível por cima do nosso: a criança vê o
+   botão do jogo e o clique cai no do Google (ver TelaLogin.js). O iframe do
+   Google tem tamanho próprio; ampliado e recortado no contorno do nosso
+   botão, ele cobre a área inteira. */
+.login-google { position: relative; display: inline-flex; }
+.login-google-oficial {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; border-radius: var(--raio);
+  opacity: 0.0001;          /* invisível, mas recebe o clique */
+}
+.login-google-oficial:empty { display: none; }   /* Google não carregou: o nosso botão recebe o clique */
+.login-google-oficial > div { transform: scale(1.6); }
+/* o ponteiro está sobre o iframe, então o :hover do .btn não dispara sozinho */
+.login-google:hover .btn:not(:disabled) { filter: brightness(1.07); }
+
 .login-nota {
   font-size: 15px; font-weight: 700; color: var(--texto-fraco);
   display: flex; align-items: center; gap: 8px;

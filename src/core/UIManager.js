@@ -161,6 +161,19 @@ export class UIManager {
       }
     });
     this.raiz.appendChild(tela);
+    void this._prepararBotaoGoogle(tela);
+  }
+
+  /** Põe o botão oficial do Google, invisível, por cima do nosso. */
+  async _prepararBotaoGoogle(tela) {
+    const botao = tela.querySelector('[data-acao="google"]');
+    const oficial = tela.querySelector('.login-google-oficial');
+    if (!botao || !oficial) return;
+    await this.auth.prepararBotaoGoogle(oficial, {
+      largura: botao.offsetWidth,
+      aoEntrar: usuario => { this.som.clique(); void this._entrar(usuario); },
+      aoErro: e => this._avisoLogin(tela, `Não deu para entrar com o Google: ${e.message}`)
+    });
   }
 
   _avisoLogin(tela, texto) {

@@ -3,9 +3,12 @@
  * Porta de entrada do jogo. Login com Google (salva o progresso na conta) ou
  * modo convidado (progresso só neste aparelho). Ver docs/AUTENTICACAO.md.
  *
- * O botão do Google usa o mesmo componente `.btn` do resto do jogo — não é o
- * widget renderizado pelo Google (esse não aceita o estilo do jogo, roda num
- * iframe deles). O clique só dispara o login por trás (AuthManager.entrarComGoogle).
+ * O botão do Google usa o mesmo componente `.btn` do resto do jogo. Por cima
+ * dele fica, invisível, o botão oficial do Google (`.login-google-oficial`,
+ * desenhado por AuthManager.prepararBotaoGoogle): a criança vê o botão do
+ * jogo, mas o clique cai no do Google, que abre a janela de login normal.
+ * Se o Google não carregar, o clique chega ao nosso botão e cai no
+ * AuthManager.entrarComGoogle.
  */
 
 import { svgBit } from './svgBit.js';
@@ -28,9 +31,12 @@ export function criarTelaLogin({ googleDisponivel, aoEntrarGoogle, aoEntrarConvi
       <h1 class="logo">Code<span>Quest</span></h1>
       <p class="subtitulo">Entre para salvar seu progresso</p>
 
-      <button class="btn btn-medio btn-azul" data-acao="google" ${googleDisponivel ? '' : 'disabled'}>
-        <span class="ico-google">${svgGoogle()}</span> Entrar com Google
-      </button>
+      <div class="login-google">
+        <button class="btn btn-medio btn-azul" data-acao="google" ${googleDisponivel ? '' : 'disabled'}>
+          <span class="ico-google">${svgGoogle()}</span> Entrar com Google
+        </button>
+        <div class="login-google-oficial" aria-hidden="true"></div>
+      </div>
       ${googleDisponivel
         ? ''
         : '<p class="login-aviso">Login com Google indisponível nesta configuração.</p>'}
