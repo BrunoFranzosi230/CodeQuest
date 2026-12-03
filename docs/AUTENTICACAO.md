@@ -11,8 +11,19 @@ O jogo não tem senha própria nem cadastro: quem autentica é o Google.
 
 ## Como o login funciona
 
-1. A tela de login chama `AuthManager.entrarComGoogle()`, que usa o
-   [Google Identity Services](https://developers.google.com/identity/gsi/web/guides/overview).
+1. Ao abrir a tela de login, `AuthManager.prepararBotaoGoogle()` desenha o
+   botão oficial do [Google Identity Services](https://developers.google.com/identity/gsi/web/guides/overview)
+   **invisível por cima** do botão "Entrar com Google" do jogo. A criança vê o
+   botão estilizado, mas o clique cai no do Google, que abre a janela de login
+   normal.
+
+   > **Por que não o One Tap.** A primeira versão usava o One Tap
+   > (`google.accounts.id.prompt()`). Depois que o jogador fecha a janelinha
+   > uma vez, o Google bloqueia o One Tap por horas ou dias, e cookies de
+   > terceiros bloqueados ou aba anônima também o impedem — o login falhava
+   > "de vez em quando". O botão oficial não tem esse bloqueio. O One Tap
+   > ficou só como reserva (`entrarComGoogle()`), para quando o Google não
+   > carrega a tempo ou o botão é ativado pelo teclado.
 2. O Google devolve o ID token. O `AuthManager` lê o perfil (id, nome, e-mail,
    foto) e guarda a sessão em `localStorage` (`codequest_sessao`), junto com o
    token e a validade dele.
