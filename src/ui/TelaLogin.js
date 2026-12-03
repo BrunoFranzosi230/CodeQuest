@@ -6,7 +6,18 @@
  * O botão do Google usa o mesmo componente `.btn` do resto do jogo — não é o
  * widget renderizado pelo Google (esse não aceita o estilo do jogo, roda num
  * iframe deles). O clique só dispara o login por trás (AuthManager.entrarComGoogle).
+ *
+ * Quando o Google não consegue abrir o login por trás, o botão oficial dele é
+ * desenhado em `.login-google-oficial` e substitui o nosso (ver
+ * `mostrarBotaoOficial`).
  */
+
+/** Troca o nosso botão do Google pelo oficial, já desenhado no contêiner. */
+export function mostrarBotaoOficial(tela) {
+  tela.querySelector('[data-acao="google"]').hidden = true;
+  tela.querySelector('.login-google-oficial').hidden = false;
+  tela.querySelector('.login-aviso')?.remove();
+}
 
 import { svgBit } from './svgBit.js';
 
@@ -31,6 +42,7 @@ export function criarTelaLogin({ googleDisponivel, aoEntrarGoogle, aoEntrarConvi
       <button class="btn btn-medio btn-azul" data-acao="google" ${googleDisponivel ? '' : 'disabled'}>
         <span class="ico-google">${svgGoogle()}</span> Entrar com Google
       </button>
+      <div class="login-google-oficial" hidden></div>
       ${googleDisponivel
         ? ''
         : '<p class="login-aviso">Login com Google indisponível nesta configuração.</p>'}

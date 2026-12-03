@@ -119,6 +119,81 @@ describe('AuthManager', () => {
       await expect(auth.entrarComGoogle()).rejects.toThrow();
     });
 
+    describe('quando o One Tap não abre', () => {
+      /** Google falso: o prompt falha e o botão oficial só é desenhado. */
+      function googleSemOneTap(notificacao) {
+        const id = {
+          initialize: cfg => { id.callback = cfg.callback; },
+          prompt: cb => cb(notificacao),
+          renderButton: vi.fn()
+        };
+        globalThis.google = { accounts: { id } };
+        return id;
+      }
+      const naoExibido = { isNotDisplayed: () => true, isSkippedMoment: () => false };
+      const pulado = { isNotDisplayed: () => false, isSkippedMoment: () => true };
+      const novoAuth = () => new AuthManager({
+        clientId: 'abc', storage: localStorage, carregarScript: () => Promise.resolve()
+      });
+
+      it.each([['não exibido', naoExibido], ['pulado (bloqueio do Google)', pulado]])(
+        'desenha o botão oficial do Google na reserva quando o prompt é %s',
+        async (_caso, notificacao) => {
+          const id = googleSemOneTap(notificacao);
+          const reserva = document.createElement('div');
+          const aoMostrarReserva = vi.fn();
+
+          const login = novoAuth().entrarComGoogle({ reserva, aoMostrarReserva });
+          await vi.waitFor(() => expect(id.renderButton).toHaveBeenCalled());
+
+          expect(id.renderButton).toHaveBeenCalledWith(reserva,
+            expect.objectContaining({ theme: 'filled_blue', locale: 'pt-BR' }));
+          expect(aoMostrarReserva).toHaveBeenCalledTimes(1);
+
+          // o jogador clica no botão oficial e o Google devolve a credencial
+          id.callback({ credential: jwtFalso({ sub: '42', name: 'Ana' }) });
+          await expect(login).resolves.toMatchObject({ id: '42', provedor: 'google' });
+        });
+
+      it('não desenha o botão oficial quando o One Tap abre normalmente', async () => {
+        const id = googleSemOneTap({ isNotDisplayed: () => false, isSkippedMoment: () => false });
+        const login = novoAuth().entrarComGoogle({ reserva: document.createElement('div') });
+        await vi.waitFor(() => expect(id.callback).toBeTypeOf('function'));
+        id.callback({ credential: jwtFalso({ sub: '5' }) });
+        await expect(login).resolves.toMatchObject({ id: '5' });
+        expect(id.renderButton).not.toHaveBeenCalled();
+      });
+
+      it('ignora notificação vazia do Google', async () => {
+        const id = googleSemOneTap(undefined);
+        const login = novoAuth().entrarComGoogle({ reserva: document.createElement('div') });
+        await vi.waitFor(() => expect(id.callback).toBeTypeOf('function'));
+        id.callback({ credential: jwtFalso({ sub: '6' }) });
+        await expect(login).resolves.toMatchObject({ id: '6' });
+        expect(id.renderButton).not.toHaveBeenCalled();
+      });
+
+      it('sem reserva, rejeita com a mensagem de erro', async () => {
+        googleSemOneTap(naoExibido);
+        await expect(novoAuth().entrarComGoogle()).rejects.toThrow(/Não foi possível abrir/);
+      });
+
+      it('rejeita se a biblioteca do Google não souber desenhar o botão', async () => {
+        const id = googleSemOneTap(naoExibido);
+        delete id.renderButton;
+        const reserva = document.createElement('div');
+        await expect(novoAuth().entrarComGoogle({ reserva })).rejects.toThrow(/Não foi possível abrir/);
+      });
+
+      it('aceita a reserva sem o aviso aoMostrarReserva', async () => {
+        const id = googleSemOneTap(pulado);
+        const login = novoAuth().entrarComGoogle({ reserva: document.createElement('div') });
+        await vi.waitFor(() => expect(id.renderButton).toHaveBeenCalled());
+        id.callback({ credential: jwtFalso({ sub: '7' }) });
+        await expect(login).resolves.toMatchObject({ id: '7' });
+      });
+    });
+
     it('entrarComGoogle rejeita se o jogador cancelar (sem credencial)', async () => {
       let callbackGoogle;
       globalThis.google = {

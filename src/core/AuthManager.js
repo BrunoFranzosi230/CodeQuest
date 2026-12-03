@@ -19,6 +19,12 @@
 const CHAVE_SESSAO = 'codequest_sessao';
 const URL_GIS = 'https://accounts.google.com/gsi/client';
 
+/** Aparência do botão oficial do Google — o mais perto do botão azul do jogo. */
+const BOTAO_OFICIAL = {
+  type: 'standard', theme: 'filled_blue', size: 'large',
+  shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale: 'pt-BR'
+};
+
 export class AuthManager {
   /**
    * @param {object}   [opcoes]
@@ -64,11 +70,21 @@ export class AuthManager {
 
   /**
    * Dispara o login do Google a partir de um clique num botão nosso (com a
-   * identidade visual do jogo, não o widget do Google). Resolve com o
-   * usuário; rejeita se o jogador cancelar ou o navegador não conseguir
-   * exibir o prompt (bloqueador de terceiros, cooldown do One Tap etc.).
+   * identidade visual do jogo). Resolve com o usuário.
+   *
+   * Primeiro tenta o One Tap (`prompt`). Ele falha com frequência: depois que
+   * o jogador fecha a janelinha uma vez, o Google o bloqueia por horas ou dias,
+   * e cookies de terceiros bloqueados ou aba anônima também o impedem. Quando
+   * isso acontece e há um `reserva` (um elemento da tela), o botão oficial do
+   * Google é desenhado nele — ele abre a janela de login normal e não sofre
+   * esse bloqueio. A promessa continua aberta e resolve quando o jogador
+   * entrar por ele. Sem `reserva`, rejeita.
+   *
+   * @param {object} [opcoes]
+   * @param {HTMLElement} [opcoes.reserva] onde desenhar o botão oficial
+   * @param {Function} [opcoes.aoMostrarReserva] avisada quando o botão aparece
    */
-  async entrarComGoogle() {
+  async entrarComGoogle({ reserva, aoMostrarReserva } = {}) {
     if (!this.googleDisponivel) throw new Error('Login com Google não configurado.');
     const google = await this._pronto();
 
@@ -85,10 +101,18 @@ export class AuthManager {
           catch (e) { rejeitar(e); }
         }
       });
-      google.accounts.id.prompt(notif => {
-        if (notif?.isNotDisplayed?.() || notif?.isSkippedMoment?.()) {
+
+      const usarReserva = () => {
+        if (!reserva || !google.accounts.id.renderButton) {
           rejeitar(new Error('Não foi possível abrir o login do Google. Tente de novo.'));
+          return;
         }
+        google.accounts.id.renderButton(reserva, BOTAO_OFICIAL);
+        aoMostrarReserva?.();
+      };
+
+      google.accounts.id.prompt(notif => {
+        if (notif?.isNotDisplayed?.() || notif?.isSkippedMoment?.()) usarReserva();
       });
     });
   }

@@ -7,7 +7,7 @@
 import { EVENTOS } from './GameManager.js';
 import { BlocoPanel } from '../ui/BlocoPanel.js';
 import { HUD } from '../ui/HUD.js';
-import { criarTelaLogin } from '../ui/TelaLogin.js';
+import { criarTelaLogin, mostrarBotaoOficial } from '../ui/TelaLogin.js';
 import { criarTelaMenu, criarModalTutorial } from '../ui/TelaMenu.js';
 import { criarTelaMapa } from '../ui/TelaMapa.js';
 import { criarModalPause } from '../ui/ModalPause.js';
@@ -150,7 +150,10 @@ export class UIManager {
       aoEntrarGoogle: async () => {
         this.som.clique();
         try {
-          await this._entrar(await this.auth.entrarComGoogle());
+          await this._entrar(await this.auth.entrarComGoogle({
+            reserva: tela.querySelector('.login-google-oficial'),
+            aoMostrarReserva: () => mostrarBotaoOficial(tela)
+          }));
         } catch (e) {
           this._avisoLogin(tela, `Não deu para entrar com o Google: ${e.message}`);
         }
