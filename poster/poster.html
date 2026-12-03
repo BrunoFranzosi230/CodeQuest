@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CodeQuest — Pôster Demo Day</title>
+<style>
+    :root{
+    --k:1; --km:1; --figw:100%;
+    --vermelho:#C00000;
+    --azul:#000099;
+    --texto:#1A1A1A;
+    --cinza:#5A5A5A;
+    --linha:#D8D8D8;
+    --suave:#FBF4F4;
+    /* largura do pôster — trocada pelo gerador */
+    --W: 841mm;
+    --H: 1189mm;
+  }
+  @page { size: var(--W) var(--H); margin: 0; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ width:var(--W); height:var(--H); }
+  body{
+    font-family: Arial, Helvetica, sans-serif;
+    color:var(--texto); background:#fff;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .poster{ width:var(--W); height:var(--H); position:relative; padding:0 calc(22 * var(--km) * 1mm) 0 calc(22 * var(--km) * 1mm); display:flex; flex-direction:column; }
+
+  /* ---------- cabeçalho ---------- */
+  header{ display:flex; align-items:center; gap:calc(16 * var(--km) * 1mm); padding:calc(14 * var(--km) * 1mm) 0 calc(8 * var(--km) * 1mm); }
+  header .logo{ width:calc(172 * var(--km) * 1mm); flex:none; }
+  header .logo img{ width:100%; display:block; }
+  .cabeca{ flex:1; text-align:center; }
+  h1{ font-size:calc(62 * var(--k) * 1pt); line-height:1.06; color:var(--vermelho); letter-spacing:-.5pt; }
+  h1 .sub{ display:block; font-size:calc(38 * var(--k) * 1pt); line-height:1.15; margin-top:calc(5 * var(--km) * 1mm); color:var(--vermelho); }
+  .autor{ margin-top:calc(7 * var(--km) * 1mm); }
+  .autor .nome{ font-size:calc(36 * var(--k) * 1pt); font-weight:bold; }
+  .autor .email{ font-size:calc(31 * var(--k) * 1pt); font-weight:bold; color:var(--azul); }
+  .autor .curso{ font-size:calc(26 * var(--k) * 1pt); font-weight:bold; color:var(--vermelho); margin-top:calc(1.5 * var(--km) * 1mm); }
+
+  .regua{ height:calc(7 * var(--km) * 1mm); background:var(--vermelho); margin:0 -22mm; flex:none; }
+
+  /* ---------- corpo ---------- */
+  main{ flex:1; display:grid; grid-template-columns:1fr 1fr; gap:calc(14 * var(--km) * 1mm); padding:calc(11 * var(--km) * 1mm) 0 calc(6 * var(--km) * 1mm); min-height:0; }
+  .col{ display:flex; flex-direction:column; gap:calc(9 * var(--km) * 1mm); }
+
+  h2{
+    font-size:calc(38 * var(--k) * 1pt); color:var(--vermelho); letter-spacing:.5pt;
+    border-bottom:calc(2.2 * var(--km) * 1mm) solid var(--vermelho); padding-bottom:calc(2 * var(--km) * 1mm); margin-bottom:calc(1 * var(--km) * 1mm);
+  }
+  h3{ font-size:calc(30.5 * var(--k) * 1pt); color:var(--vermelho); margin-bottom:calc(1.5 * var(--km) * 1mm); }
+  p, li{ font-size:calc(28.5 * var(--k) * 1pt); line-height:1.37; text-align:justify; }
+  p + p{ margin-top:calc(3.5 * var(--km) * 1mm); }
+  ul{ list-style:none; }
+  li{ padding-left:calc(9 * var(--km) * 1mm); position:relative; margin-top:calc(3 * var(--km) * 1mm); }
+  li::before{ content:'▸'; position:absolute; left:0; color:var(--vermelho); font-weight:bold; }
+  b, strong{ font-weight:bold; }
+  .legenda{ font-size:calc(22 * var(--k) * 1pt); color:var(--cinza); text-align:center; margin-top:calc(2.5 * var(--km) * 1mm); font-style:italic; }
+  figure{ margin-top:calc(4 * var(--km) * 1mm); }
+  figure img{ width:var(--figw); margin:0 auto; display:block; border:calc(0.8 * var(--km) * 1mm) solid var(--linha); border-radius:calc(2 * var(--km) * 1mm); }
+  figure img.semborda{ border:0; }
+
+  /* ---------- números ---------- */
+  .numeros{ display:grid; grid-template-columns:repeat(4,1fr); gap:calc(4 * var(--km) * 1mm); margin-top:calc(5 * var(--km) * 1mm); }
+  .num{ background:var(--suave); border-top:calc(2.5 * var(--km) * 1mm) solid var(--vermelho); border-radius:calc(2 * var(--km) * 1mm); padding:calc(4 * var(--km) * 1mm) calc(2 * var(--km) * 1mm); text-align:center; }
+  .num .v{ display:block; font-size:calc(43 * var(--k) * 1pt); font-weight:bold; color:var(--vermelho); line-height:1; }
+  .num .r{ display:block; font-size:calc(21 * var(--k) * 1pt); line-height:1.18; margin-top:calc(2.5 * var(--km) * 1mm); }
+
+  /* ---------- tabela ---------- */
+  .tab{ width:100%; border-collapse:collapse; margin-top:calc(3 * var(--km) * 1mm); }
+  .tab th{ background:var(--vermelho); color:#fff; font-size:calc(23.5 * var(--k) * 1pt); padding:calc(2.6 * var(--km) * 1mm) calc(3 * var(--km) * 1mm); text-align:left; }
+  .tab td{ font-size:calc(23.5 * var(--k) * 1pt); padding:calc(2.4 * var(--km) * 1mm) calc(3 * var(--km) * 1mm); border-bottom:calc(0.5 * var(--km) * 1mm) solid var(--linha); }
+  .tab tr:nth-child(even) td{ background:var(--suave); }
+  .tab th:last-child, .tab td:last-child{ text-align:center; }
+
+  /* ---------- diagrama ---------- */
+  .diagrama{ width:100%; display:block; }
+
+  /* ---------- QR ---------- */
+  .qrs{ display:grid; grid-template-columns:repeat(3,1fr); gap:calc(6 * var(--km) * 1mm); margin-top:calc(3 * var(--km) * 1mm); align-items:start; }
+  .qr{ text-align:center; }
+  .qr img{ width:76%; margin:0 auto; display:block; border:calc(1 * var(--km) * 1mm) solid var(--vermelho); border-radius:calc(2 * var(--km) * 1mm); background:#fff; }
+  .qr .t{ display:block; font-size:calc(25.5 * var(--k) * 1pt); font-weight:bold; color:var(--vermelho); margin-top:calc(2.5 * var(--km) * 1mm); line-height:1.15; }
+  .qr .u{ display:block; font-size:calc(20 * var(--k) * 1pt); color:var(--cinza); line-height:1.15; margin-top:calc(1 * var(--km) * 1mm); word-break:break-all; }
+
+  /* ---------- referências ---------- */
+  .refs li{ font-size:calc(21.5 * var(--k) * 1pt); line-height:1.27; margin-top:calc(2.4 * var(--km) * 1mm); padding-left:calc(7 * var(--km) * 1mm); text-align:left; }
+  .refs li::before{ content:'•'; }
+
+  /* ---------- rodapé ---------- */
+  footer{ flex:none; }
+  .rodape-txt{ display:flex; justify-content:space-between; align-items:center; gap:calc(10 * var(--km) * 1mm); padding:calc(5 * var(--km) * 1mm) 0 calc(6 * var(--km) * 1mm); font-size:calc(22 * var(--k) * 1pt); color:var(--cinza); }
+  .rodape-txt b{ color:var(--vermelho); }
+
+  /* ======= formato alternativo: 800 x 950 mm (tamanho do .pptx do professor) ======= */
+  html[data-formato="800x950"]{ --km:.80; --figw:82%; }
+  html[data-formato="800x950"] .poster{ padding:0 18mm; }
+  html[data-formato="800x950"] .regua{ margin:0 -18mm; }
+  html[data-formato="800x950"] main{ gap:12mm; padding:8mm 0 5mm; }
+  html[data-formato="800x950"] header{ padding:10mm 0 6mm; gap:12mm; }
+  html[data-formato="800x950"] header .logo{ width:138mm; }
+  html[data-formato="800x950"] h1{ font-size:46pt; }
+  html[data-formato="800x950"] h1 .sub{ font-size:28pt; }
+  html[data-formato="800x950"] .autor .nome{ font-size:27pt; }
+  html[data-formato="800x950"] .autor .email{ font-size:23pt; }
+  html[data-formato="800x950"] .autor .curso{ font-size:20pt; }
+  html[data-formato="800x950"] h2{ font-size:30pt; }
+  html[data-formato="800x950"] h3{ font-size:24pt; }
+  html[data-formato="800x950"] p,
+  html[data-formato="800x950"] li{ font-size:23pt; line-height:1.3; }
+  html[data-formato="800x950"] .legenda{ font-size:20pt; }
+  html[data-formato="800x950"] .tab th,
+  html[data-formato="800x950"] .tab td{ font-size:21pt; }
+  html[data-formato="800x950"] .refs li{ font-size:20pt; line-height:1.22; }
+  html[data-formato="800x950"] .num .v{ font-size:34pt; }
+  html[data-formato="800x950"] .num .r{ font-size:20pt; }
+  html[data-formato="800x950"] .qr .t{ font-size:21pt; }
+  html[data-formato="800x950"] .qr .u{ font-size:20pt; }
+  html[data-formato="800x950"] .rodape-txt{ font-size:20pt; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <header>
+    <div class="logo"><img src="img/logo-catolica.jpg" alt="Católica de Santa Catarina — Centro Universitário"></div>
+    <div class="cabeca">
+      <h1>CodeQuest
+        <span class="sub">Jogo web educacional de programação em blocos<br>para crianças de 6 a 11 anos</span>
+      </h1>
+      <div class="autor">
+        <div class="nome">Bruno Franzosi</div>
+        <div class="email">bruno.franzosi@catolicasc.edu.br</div>
+        <div class="curso">Graduando do curso de Bacharelado em Engenharia de Software da Católica de SC</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="regua"></div>
+
+  <main>
+    <!-- ================= COLUNA ESQUERDA ================= -->
+    <section class="col">
+
+      <div>
+        <h2>INTRODUÇÃO</h2>
+        <p>A <b>BNCC</b> coloca o pensamento computacional já nos anos iniciais do Ensino
+        Fundamental, mas as ferramentas mais usadas para isso — Code.org, Scratch e LightBot —
+        são majoritariamente <b>em inglês</b>, pedem cadastro ou instalação e foram desenhadas
+        para faixas etárias amplas. A criança de 6 a 11 anos, que muitas vezes ainda não lê com
+        fluência nem na própria língua, depende de um adulto só para conseguir começar.</p>
+
+        <p>Some-se a isso o cuidado com dados: ferramentas que exigem conta para salvar o
+        progresso colocam escola e família diante da <b>LGPD</b> logo na primeira tela. O
+        resultado é uma barreira de entrada que não é técnica nem cognitiva — é de idioma,
+        de cadastro e de instalação.</p>
+
+        <p><b>Objetivo geral.</b> Desenvolver e publicar um jogo web, 100% em português, que
+        ensine <b>sequência, repetição, condicional e função</b> sem digitar uma linha de
+        código, rodando em qualquer navegador, <b>sem instalação e sem cadastro obrigatório</b>,
+        com o salvamento em nuvem como recurso opcional.</p>
+      </div>
+
+      <div>
+        <h2>DESENVOLVIMENTO</h2>
+
+        <h3>Método</h3>
+        <p>O escopo foi fechado em um <b>Game Design Document</b> e entregue em incrementos
+        quinzenais, validados nas orientações. O trabalho seguiu <i>GitHub Flow</i>
+        (<code>dev</code> → <i>pull request</i> → <code>main</code>), com uma definição de
+        pronto automatizada: nada vai para produção sem passar por análise estática, testes e
+        cobertura mínima.</p>
+
+        <h3>A solução</h3>
+        <ul>
+          <li>O jogador monta o programa do robô <b>Bit</b> tocando ou arrastando blocos
+          coloridos; o Bit executa e o bloco ativo fica destacado, ligando causa e efeito na hora.</li>
+          <li><b>Editor de blocos próprio</b>, em HTML/CSS — e não desenhado no
+          <i>canvas</i> — o que garante tipografia nítida, alvos de toque grandes e
+          responsividade de 360×740 a 1366×768 sem reimplementar acessibilidade.</li>
+          <li>O interpretador (<b>BlockEngine</b>) é um <i>gerador</i> JavaScript: como ele só
+          avança quando o executor pede o próximo comando, condicionais e laços avaliam a
+          condição já com o Bit na posição resultante — sem máquina de estados nem pilha manual.</li>
+          <li><b>Dica em três níveis</b> (como pensar → primeiro passo → resposta, liberada após
+          três tentativas), para que a criança destrave sozinha em vez de desistir.</li>
+          <li><b>Modo convidado é o padrão</b> e não coleta nenhum dado pessoal. O login com
+          Google é opcional e só existe para o progresso acompanhar a criança entre aparelhos.</li>
+        </ul>
+
+        <h3>Arquitetura</h3>
+        <p>O frontend é uma aplicação estática (Vite + Phaser 3) organizada em três camadas —
+        apresentação, domínio e dados —, em que cada camada só conhece a de baixo: a interface
+        não sabe que existe Phaser e o domínio não sabe que existe DOM. É isso que torna as
+        regras do jogo testáveis sem navegador. O backend, na AWS, só entra em cena para quem
+        faz login: o <i>ID token</i> do Google é validado <b>no servidor</b>, nunca no cliente.</p>
+
+        <figure>
+          <svg class="diagrama" viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+            <defs>
+              <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="#C00000"/>
+              </marker>
+            </defs>
+
+            <!-- criança -->
+            <rect x="10" y="6" width="236" height="44" rx="8" fill="#fff" stroke="#1A1A1A" stroke-width="2.5"/>
+            <text x="128" y="35" text-anchor="middle" font-size="22" font-weight="bold">Criança · 6 a 11 anos</text>
+            <text x="258" y="34" font-size="19" fill="#5A5A5A">abre o jogo (HTTPS)</text>
+            <line x1="128" y1="50" x2="128" y2="104" stroke="#C00000" stroke-width="3.5" marker-end="url(#seta)"/>
+
+            <!-- navegador -->
+            <rect x="10" y="66" width="445" height="234" rx="10" fill="#FBF4F4" stroke="#C00000" stroke-width="2.5" stroke-dasharray="9 6"/>
+            <text x="432" y="88" text-anchor="end" font-size="21" font-weight="bold" fill="#C00000">NAVEGADOR DA CRIANÇA</text>
+
+            <rect x="34" y="104" width="387" height="74" rx="8" fill="#fff" stroke="#1A1A1A" stroke-width="2.5"/>
+            <text x="227" y="133" text-anchor="middle" font-size="21" font-weight="bold">Aplicação Web — Vite + Phaser 3</text>
+            <text x="227" y="160" text-anchor="middle" font-size="19">editor de blocos + motor do jogo</text>
+
+            <line x1="227" y1="178" x2="227" y2="190" stroke="#1A1A1A" stroke-width="2.5"/>
+            <line x1="128" y1="190" x2="327" y2="190" stroke="#1A1A1A" stroke-width="2.5"/>
+            <line x1="128" y1="190" x2="128" y2="202" stroke="#1A1A1A" stroke-width="2.5"/>
+            <line x1="327" y1="190" x2="327" y2="202" stroke="#1A1A1A" stroke-width="2.5"/>
+
+            <rect x="34" y="202" width="188" height="70" rx="8" fill="#fff" stroke="#1A1A1A" stroke-width="2.5"/>
+            <text x="128" y="229" text-anchor="middle" font-size="20" font-weight="bold">14 fases (JSON)</text>
+            <text x="128" y="253" text-anchor="middle" font-size="19">grid, blocos, dicas</text>
+
+            <rect x="233" y="202" width="188" height="70" rx="8" fill="#fff" stroke="#1A1A1A" stroke-width="2.5"/>
+            <text x="327" y="229" text-anchor="middle" font-size="20" font-weight="bold">localStorage</text>
+            <text x="327" y="253" text-anchor="middle" font-size="19">modo convidado</text>
+
+            <!-- Vercel, fora do navegador -->
+            <rect x="10" y="322" width="445" height="52" rx="8" fill="#fff" stroke="#1A1A1A" stroke-width="2.5"/>
+            <text x="232" y="344" text-anchor="middle" font-size="20" font-weight="bold">Vercel</text>
+            <text x="232" y="365" text-anchor="middle" font-size="19">entrega os arquivos estáticos do frontend</text>
+            <line x1="232" y1="322" x2="232" y2="300" stroke="#C00000" stroke-width="3.5" marker-end="url(#seta)"/>
+
+            <!-- Google -->
+            <rect x="545" y="6" width="445" height="60" rx="8" fill="#fff" stroke="#1A1A1A" stroke-width="2.5"/>
+            <text x="767" y="32" text-anchor="middle" font-size="21" font-weight="bold">Google Identity Services</text>
+            <text x="767" y="56" text-anchor="middle" font-size="19" fill="#5A5A5A">login opcional → ID token assinado</text>
+
+            <!-- AWS -->
+            <rect x="545" y="86" width="445" height="288" rx="10" fill="#FBF4F4" stroke="#C00000" stroke-width="2.5" stroke-dasharray="9 6"/>
+            <text x="767" y="110" text-anchor="middle" font-size="21" font-weight="bold" fill="#C00000">AWS · REGIÃO SA-EAST-1</text>
+
+            <rect x="563" y="128" width="409" height="48" rx="8" fill="#fff" stroke="#1A1A1A" stroke-width="2.5"/>
+            <text x="767" y="159" text-anchor="middle" font-size="21" font-weight="bold">API Gateway (HTTP API)</text>
+
+            <rect x="563" y="198" width="409" height="62" rx="8" fill="#fff" stroke="#1A1A1A" stroke-width="2.5"/>
+            <text x="767" y="224" text-anchor="middle" font-size="21" font-weight="bold">AWS Lambda — Node 22</text>
+            <text x="767" y="248" text-anchor="middle" font-size="19">valida o ID token e grava o progresso</text>
+
+            <rect x="563" y="282" width="409" height="48" rx="8" fill="#fff" stroke="#1A1A1A" stroke-width="2.5"/>
+            <text x="767" y="313" text-anchor="middle" font-size="21" font-weight="bold">Amazon RDS PostgreSQL</text>
+
+            <!-- ligações entre colunas -->
+            <line x1="421" y1="124" x2="545" y2="46" stroke="#C00000" stroke-width="3.5" marker-end="url(#seta)"/>
+            <rect x="472" y="56" width="58" height="26" fill="#fff"/>
+            <text x="501" y="75" text-anchor="middle" font-size="19" fill="#5A5A5A">login</text>
+            <line x1="421" y1="152" x2="563" y2="152" stroke="#C00000" stroke-width="3.5" marker-end="url(#seta)"/>
+            <rect x="458" y="174" width="84" height="26" fill="#fff"/>
+            <text x="500" y="193" text-anchor="middle" font-size="19" fill="#5A5A5A">progresso</text>
+
+            <line x1="767" y1="176" x2="767" y2="198" stroke="#C00000" stroke-width="3.5" marker-end="url(#seta)"/>
+            <line x1="767" y1="260" x2="767" y2="282" stroke="#C00000" stroke-width="3.5" marker-end="url(#seta)"/>
+            <text x="782" y="277" font-size="19" fill="#5A5A5A">SQL</text>
+
+            <!-- CI/CD -->
+            <rect x="10" y="384" width="980" height="78" rx="8" fill="#fff" stroke="#C00000" stroke-width="2.5"/>
+            <text x="500" y="410" text-anchor="middle" font-size="21" font-weight="bold" fill="#C00000">GITHUB ACTIONS — O PORTÃO DE QUALIDADE</text>
+            <text x="500" y="436" text-anchor="middle" font-size="19">ESLint → 354 testes + cobertura → SonarCloud → build → deploy (Vercel · GitHub Pages · Lambda · Wiki)</text>
+            <text x="500" y="456" text-anchor="middle" font-size="19" fill="#5A5A5A">Se lint, teste ou cobertura falham, nada é publicado.</text>
+
+            <rect x="10" y="478" width="980" height="46" rx="8" fill="#FBF4F4" stroke="#C00000" stroke-width="2.5"/>
+            <text x="500" y="500" text-anchor="middle" font-size="19" font-weight="bold" fill="#C00000">MONITORAMENTO</text>
+            <text x="500" y="518" text-anchor="middle" font-size="19">Grafana (banco e uso, sem dados pessoais) · CloudWatch Logs · telemetria local de sessão</text>
+          </svg>
+          <figcaption class="legenda">Figura 1 — Arquitetura do CodeQuest (visão de contêineres, modelo C4 nível 2)</figcaption>
+        </figure>
+      </div>
+
+      <div>
+        <h2>ACESSE O PROJETO</h2>
+        <div class="qrs">
+          <div class="qr">
+            <img src="img/qr-jogar.png" alt="QR Code para jogar o CodeQuest">
+            <span class="t">▶ Jogar agora</span>
+            <span class="u">code-quest-bot-beep<br>.vercel.app</span>
+          </div>
+          <div class="qr">
+            <img src="img/qr-repo.png" alt="QR Code do repositório do CodeQuest no GitHub">
+            <span class="t">Código-fonte</span>
+            <span class="u">github.com/<br>BrunoFranzosi230/CodeQuest</span>
+          </div>
+          <div class="qr">
+            <img src="img/qr-docs.png" alt="QR Code da documentação do CodeQuest">
+            <span class="t">Documentação</span>
+            <span class="u">github.com/BrunoFranzosi230<br>/CodeQuest/wiki</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= COLUNA DIREITA ================= -->
+    <section class="col">
+
+      <div>
+        <h2>RESULTADOS</h2>
+        <p>O jogo está <b>publicado e jogável</b>, com <b>14 fases</b> distribuídas em 4 mundos
+        que introduzem um conceito novo por vez: sequências, repetição, condicionais e funções.
+        O progresso na nuvem funciona ponta a ponta — login com Google, gravação no PostgreSQL
+        e sincronização entre aparelhos — enquanto o modo convidado continua sendo o padrão.</p>
+
+        <div class="numeros">
+          <div class="num"><span class="v">14</span><span class="r">fases em<br>4 mundos</span></div>
+          <div class="num"><span class="v">354</span><span class="r">testes<br>automatizados</span></div>
+          <div class="num"><span class="v">96%</span><span class="r">cobertura do<br>domínio e dados</span></div>
+          <div class="num"><span class="v">A A A</span><span class="r">SonarCloud: segurança,<br>confiabilidade, manutenção</span></div>
+        </div>
+
+
+        <h3 style="margin-top:5mm">Progressão: um conceito novo por mundo</h3>
+        <table class="tab">
+          <tr><th>Mundo</th><th>Conceito</th><th>Bloco novo</th><th>Fases</th></tr>
+          <tr><td>1 — Floresta Mágica</td><td>Sequências</td><td><code>Andar</code>, <code>Virar</code></td><td>5</td></tr>
+          <tr><td>2 — Fábrica de Engrenagens</td><td>Repetição</td><td><code>Repetir N×</code></td><td>3</td></tr>
+          <tr><td>3 — Caverna Misteriosa</td><td>Condicionais</td><td><code>Até chegar</code>, <code>Se dá pra ir</code></td><td>3</td></tr>
+          <tr><td>4 — Cidade Futurista</td><td>Funções</td><td><code>Usar truque</code></td><td>3</td></tr>
+        </table>
+
+        <figure>
+          <img src="img/jogo.png" alt="Tela de jogo do CodeQuest: tabuleiro com o robô Bit, paleta de blocos e o programa montado com um bloco Repetir 2 vezes">
+          <figcaption class="legenda">Figura 2 — Tela de jogo: o bloco <b>Repetir 2×</b> contém a sequência
+          <i>Andar · Direita · Andar</i>, que resolve a fase “A Escada” com 4 blocos</figcaption>
+        </figure>
+
+        <figure>
+          <img src="img/mapa.png" alt="Mapa de mundos do CodeQuest com os quatro mundos e as estrelas conquistadas">
+          <figcaption class="legenda">Figura 3 — Progressão: cada mundo só abre quando o anterior é concluído</figcaption>
+        </figure>
+
+        <p>Na automação, o pipeline do GitHub Actions executa a cada <i>push</i> e a cada
+        <i>pull request</i>: <b>354 testes</b> (Vitest) cobrem as regras do jogo, a persistência
+        e o backend — o <i>handler</i> da Lambda tem <b>100% de cobertura</b> e é testado sem
+        rede. O SonarCloud mantém o <i>quality gate</i> na <code>main</code>, com
+        <b>0 vulnerabilidades</b> no <code>npm audit</code>.</p>
+      </div>
+
+      <div>
+        <h2>CONCLUSÕES</h2>
+        <p>O objetivo foi atingido: há um jogo em português, público e sem cadastro
+        obrigatório, que leva a criança de sequência a função em 14 fases. Três decisões
+        explicam o resultado. <b>Separar domínio de apresentação</b> permitiu testar todas as
+        regras sem abrir um navegador. <b>Escrever o interpretador como gerador</b> eliminou a
+        máquina de estados que condicionais e laços costumam exigir. E <b>tratar o modo
+        convidado como padrão</b> resolveu a LGPD no desenho, e não como remendo.</p>
+        <p>Os próximos passos são os <i>playtests</i> com crianças de 6 a 11 anos — a
+        telemetria local já coleta tempo por fase, tentativas e uso de dica para embasá-los —,
+        a gravação do vídeo de demonstração e a abertura do login do Google para qualquer conta.</p>
+      </div>
+
+      <div>
+        <h2>REFERÊNCIAS</h2>
+        <ul class="refs">
+          <li>BRASIL. Ministério da Educação. <b>Base Nacional Comum Curricular</b>. Brasília: MEC, 2018.</li>
+          <li>BRASIL. <b>Lei nº 13.709, de 14 de agosto de 2018</b> — Lei Geral de Proteção de Dados Pessoais (LGPD).</li>
+          <li>PIAGET, J. <b>A Psicologia da Criança</b>. Rio de Janeiro: Bertrand Brasil, 1998.</li>
+          <li>CODE.ORG. <b>Hour of Code</b>. Disponível em: https://code.org</li>
+          <li>MIT MEDIA LAB. <b>Scratch — Programação criativa para todos</b>. Disponível em: https://scratch.mit.edu</li>
+          <li>PHASER. <b>Phaser 3 — Documentation</b>. Disponível em: https://phaser.io</li>
+          <li>AMAZON WEB SERVICES. <b>AWS Lambda, Amazon RDS e Amazon API Gateway — Developer Guides</b>. Disponível em: https://aws.amazon.com</li>
+          <li>GOOGLE. <b>Google Identity Services — Developer Guide</b>. Disponível em: https://developers.google.com/identity</li>
+          <li>FRANZOSI, B. <b>CodeQuest — Game Design Document e documentação técnica</b>, 2026. Disponível em: https://github.com/BrunoFranzosi230/CodeQuest/wiki</li>
+        </ul>
+      </div>
+
+    </section>
+  </main>
+
+  <footer>
+    <div class="regua"></div>
+    <div class="rodape-txt">
+      <span><b>Católica de Santa Catarina</b> · Bacharelado em Engenharia de Software · Demo Day 2026</span>
+      <span>Espelho: brunofranzosi230.github.io/CodeQuest · Qualidade: SonarCloud</span>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

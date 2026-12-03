@@ -2,7 +2,7 @@
 
 **Jogo Web Educacional de Programação para Crianças**
 
-**Aluno:** Bruno Franzosi · bruno.franzosi@catolica.edu.br
+**Aluno:** Bruno Franzosi · bruno.franzosi@catolicasc.edu.br
 **Curso:** Engenharia de Software — Católica SC
 **Versão do documento:** v0.4 · Outubro de 2026
 

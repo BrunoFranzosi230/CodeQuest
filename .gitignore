@@ -12,3 +12,9 @@ dist/
 
 # Gerado por `npm run coverage` (o CI gera o seu e publica como artefato)
 coverage/
+
+# O pôster do Demo Day pronto (PDFs e prévias) não vai para o GitHub.
+# A fonte (poster/poster.html, poster/img/) fica versionada e regera tudo
+# com `node pdf.mjs` e `node prev.mjs` — ver poster/LEIA-ME.md.
+poster/*.pdf
+poster/*-previa.png
