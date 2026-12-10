@@ -106,6 +106,26 @@ TLS com certificado conferido, senhas longas e aleatórias, usuário de aplicaç
 sem poder de DDL e usuário do Grafana só de leitura. Em um produto com
 orçamento, o caminho seria Lambda na VPC + NAT (ou RDS Proxy) e banco privado.
 
+### Limite de taxa (rate limiting)
+
+O *stage* do API Gateway tem *throttling* configurado para conter abuso e evitar
+que um volume anormal de requisições gere custo de Lambda e RDS. O limite padrão
+de uma HTTP API (10 000 req/s) é alto demais para um jogo de turma; o *stage*
+`$default` usa **20 req/s, com burst de 40** — folgado para o uso real e um teto
+contra automação hostil.
+
+Pelo console: **API Gateway → `codequest-api` → Stages → `$default` → Default
+route throttling**. Pela CLI:
+
+```bash
+aws apigatewayv2 update-stage --region sa-east-1 \
+  --api-id jp56cvse5m --stage-name '$default' \
+  --default-route-settings 'ThrottlingBurstLimit=40,ThrottlingRateLimit=20'
+```
+
+Como rede de segurança de custo, há também um **AWS Budget** com alerta por
+e-mail (**Billing → Budgets**), que avisa antes de os créditos acabarem.
+
 ## Publicar uma versão nova da Lambda
 
 ### Automático (CI/CD)
