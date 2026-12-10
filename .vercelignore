@@ -10,6 +10,7 @@ scripts/
 tests/
 coverage/
 docs/
+poster/
 dist/
 .github/
 .vscode/

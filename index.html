@@ -3,6 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!--
+    Content Security Policy. Vale para a Vercel e para o GitHub Pages (que não
+    deixa configurar headers HTTP). Libera só o necessário: o script e o botão
+    do Google (login) e a API de progresso na AWS; nega o resto.
+    'unsafe-inline' fica só em style-src (atributos de estilo da UI e do botão
+    do Google); script-src NÃO tem 'unsafe-inline', então XSS por <script> ou
+    on*="" injetado não executa. frame-ancestors (anti-clickjacking) vai no
+    vercel.json, pois <meta> o ignora.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    base-uri 'self';
+    object-src 'none';
+    script-src 'self' https://accounts.google.com/gsi/client;
+    connect-src 'self' https://accounts.google.com/gsi/ https://*.execute-api.sa-east-1.amazonaws.com;
+    frame-src https://accounts.google.com/gsi/;
+    img-src 'self' data: blob: https://*.googleusercontent.com https://accounts.google.com/gsi/;
+    style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style;
+    font-src 'self';
+    media-src 'self';
+    form-action 'self';
+  " />
   <meta name="description" content="CodeQuest — jogo web educacional de programação em blocos para crianças de 6 a 11 anos." />
   <meta name="author" content="Bruno Franzosi" />
   <meta name="theme-color" content="#7DD3FC" />
